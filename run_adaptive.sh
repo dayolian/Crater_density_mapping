@@ -46,7 +46,7 @@ process_tile() {
     lon_str=$(format_lon "$lon_int")
 
     # Output prefix: keep the centroided basename so we can parse it later
-    out="${output_dir}/${basename}"
+    out="${output_dir}/${basename}.fit"   # ".fit" suffix: craterstats strips the last extension, which would otherwise eat the lon decimals
 
     # Title: cosmetic, helpful on plots
     title="Cumulative fit|Circle centered at ${lat_str}, ${lon_str}"
@@ -72,9 +72,16 @@ export -f process_tile
 export output_dir
 export fail_log
 
-# Run all tiles in parallel using 4 jobs
-find "$input_dir" -maxdepth 1 -name "circle_lat*lon*.scc" | \
-  nl -w1 -s' ' | \
-  parallel -j 4 --colsep ' ' process_tile {2} {1} $total
+# Run all tiles in parallel (JOBS env var, default 4); fall back to xargs if GNU parallel is missing
+jobs="${JOBS:-4}"
+if command -v parallel >/dev/null; then
+  find "$input_dir" -maxdepth 1 -name "circle_lat*lon*.scc" | \
+    nl -w1 -s' ' | \
+    parallel -j "$jobs" --colsep ' ' process_tile {2} {1} $total
+else
+  find "$input_dir" -maxdepth 1 -name "circle_lat*lon*.scc" | \
+    nl -w1 -s' ' | \
+    xargs -P "$jobs" -L1 bash -c 'process_tile "$2" "$1" "$0"' "$total"
+fi
 
 echo "All tiles processed. Failed tiles, if any, are listed in $fail_log."

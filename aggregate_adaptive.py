@@ -16,7 +16,7 @@ keep_cols = ["Name","Area","Binning","d_min","d_max","Method","Resurf","N","N_ev
              "Age","Age-","Age+","a0","a0-","a0+","N(1)","N(1)-","N(1)+","Source"]
 
 rows = []
-pat = re.compile(r"circle_lat(?P<lat>[-+0-9.]+)_lon(?P<lon>[-+0-9.]+)", re.I)
+pat = re.compile(r"circle_lat(?P<lat>[-+]?\d+(?:\.\d+)?)_lon(?P<lon>[-+]?\d+(?:\.\d+)?)", re.I)
 for path in files:
     m = pat.search(path.name)
     if not m:
@@ -38,12 +38,14 @@ for path in files:
             for row in r:
                 if not row:
                     continue
-                # Take only the first 19 fields 
-                row19 = row[:19]
-                if len(row19) < 19:
-                    # malformed row
-                    continue
-                rec = dict(zip(keep_cols, row19))
+                # Map by header name (craterstats >=3.x inserts extra columns, e.g. Sort_order)
+                # (header repeats Age / N(1) in trailing "formatted" columns -> keep first occurrence)
+                full = {}
+                for k, v in zip(header, row):
+                    full.setdefault(k, v)
+                if not all(c in full for c in keep_cols):
+                    continue  # malformed row
+                rec = {c: full[c] for c in keep_cols}
                 # Attach centroid + stable tile id
                 rec["centroid_lat"] = lat
                 rec["centroid_lon"] = lon
