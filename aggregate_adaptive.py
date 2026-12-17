@@ -1,4 +1,4 @@
-# aggregate.py
+# aggregate_adaptive.py  —  usage: python aggregate_adaptive.py RUN_DIR [OUT_CSV]
 import sys, re, csv, pandas as pd
 from pathlib import Path
 
@@ -56,7 +56,7 @@ for path in files:
 
 if rows:
     df = pd.DataFrame(rows)
-    out = Path("mars_age_circles_agg_adaptive.csv")
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("mars_age_circles_agg_adaptive.csv")
     df.to_csv(out, index=False)
     print(f"[ok] Aggregated {len(df)} rows from {len(set((r['tile_id'] for r in rows)))} tiles → {out}")
 else:

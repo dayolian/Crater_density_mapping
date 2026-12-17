@@ -30,10 +30,18 @@ xyz = lat_lon_to_xyz(craters_df["LAT_CIRC_IMG"].values, craters_df["LON_CIRC_IMG
 
 tree = cKDTree(xyz)
 
-def craters_within(center_lat, center_lon, radius_km):
+D_MAX = craters_df["DIAM_CIRC_IMG"].max()
+
+def craters_within(center_lat, center_lon, radius_km, buffered=False):
+    """Craters whose centre lies within radius_km of the centre.
+
+    buffered=True: instead keep every crater whose rim overlaps the circle,
+    i.e. centre distance <= radius_km + D/2 (input for buffered crater counting).
+    """
     # Stage 1: tree prefilter on the unit sphere
     center_xyz = lat_lon_to_xyz(center_lat, center_lon)
-    theta = radius_km / B_POLAR
+    search_km = radius_km + (D_MAX / 2 if buffered else 0)
+    theta = search_km / B_POLAR
     chord = 2 * np.sin(theta / 2) * 1.02          # 1.02 = safety margin
     indices = tree.query_ball_point(center_xyz, chord)
     if len(indices) == 0:
@@ -47,8 +55,9 @@ def craters_within(center_lat, center_lon, radius_km):
         cand["LON_CIRC_IMG"].to_numpy(), cand["LAT_CIRC_IMG"].to_numpy(),
     )
 
-    # Stage 3: keep only craters inside the radius
-    return cand[dist_m <= radius_km * 1000]
+    # Stage 3: keep only craters inside the radius (or overlapping it, if buffered)
+    limit_km = radius_km + (cand["DIAM_CIRC_IMG"].to_numpy() / 2 if buffered else 0)
+    return cand[dist_m <= limit_km * 1000]
 
 def craters_within_bruteforce(center_lat, center_lon, radius_km):
     """Slow reference version: exact distance to every crater. Used only to verify."""

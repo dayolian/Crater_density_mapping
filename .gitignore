@@ -30,3 +30,6 @@ run2_log.txt
 .vscode/
 run_adaptive/
 run_adaptive.log
+tiles_*/
+runs/*/
+runs/*.log

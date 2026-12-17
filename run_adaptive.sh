@@ -60,13 +60,19 @@ process_tile() {
         -pr cumul \
         -cs neukumivanov \
         -p source="$file",psym=sq \
-        -p type=c-fit,range=[1,10],resurf=1,psym=fsq \
-        -f png csv
+        $FIT_ARGS \
+        -f $FORMATS
     then
         echo "$basename" >> "$fail_log"
         echo "  ❌ Tile failed: $basename (logged to $fail_log)"
     fi
 }
+
+# Fit(s) and output formats; override via env, e.g.
+#   FIT_ARGS="-p type=poisson,range=[1,1100],buffered=1" FORMATS=csv ./run_adaptive.sh
+FIT_ARGS="${FIT_ARGS:--p type=c-fit,range=[1,10],resurf=1,psym=fsq}"
+FORMATS="${FORMATS:-png csv}"
+export FIT_ARGS FORMATS
 
 export -f process_tile
 export output_dir

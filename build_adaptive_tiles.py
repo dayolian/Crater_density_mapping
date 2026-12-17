@@ -8,6 +8,8 @@ to tiles_adaptive_summary.csv; errors go to build_errors.log.
 Usage:
     python build_adaptive_tiles.py            # full grid
     python build_adaptive_tiles.py --limit 20 # first 20 points only
+    python build_adaptive_tiles.py --spacing 50 --r-start 50 --r-max 125 --out-dir tiles_dense
+    python build_adaptive_tiles.py --buffered --out-dir tiles_buffered   # rim-overlap crater lists (BCC)
 """
 import argparse
 import csv
@@ -23,14 +25,11 @@ from make_circle_tiles import hex_grid, write_circle_scc  # noqa: E402
 from Craters_loop import crater_loop  # noqa: E402
 from Craters_query import craters_within  # noqa: E402
 
-OUT_DIR = Path("tiles_adaptive")
-SUMMARY_CSV = Path("tiles_adaptive_summary.csv")
-ERROR_LOG = Path("build_errors.log")
 N_VERTICES = 72  # write_circle_scc default
 SUMMARY_FIELDS = ["lat", "lon", "final_radius", "final_count", "status", "area_km2", "n_vertices"]
 
 
-def scc_path(lat, lon):
+def scc_path(lat, lon, OUT_DIR):
     """Must match the filename format used in write_circle_scc."""
     return OUT_DIR / f"circle_lat{lat:+07.2f}_lon{lon:+08.2f}.scc"
 
@@ -38,11 +37,22 @@ def scc_path(lat, lon):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--limit", type=int, default=None, help="process only the first N grid points")
+    parser.add_argument("--spacing", type=float, default=150.0, help="hex grid spacing, km")
+    parser.add_argument("--r-start", type=float, default=100.0, help="starting circle radius, km")
+    parser.add_argument("--r-max", type=float, default=250.0, help="maximum circle radius, km")
+    parser.add_argument("--min-craters", type=int, default=50, help="grow until this many craters (centre-inside)")
+    parser.add_argument("--buffered", action="store_true",
+                        help="write every crater whose rim overlaps the circle (for buffered crater counting)")
+    parser.add_argument("--out-dir", default="tiles_adaptive", help="directory for .scc files")
     args = parser.parse_args()
+
+    OUT_DIR = Path(args.out_dir)
+    SUMMARY_CSV = Path(f"{args.out_dir}_summary.csv")
+    ERROR_LOG = Path(f"{args.out_dir}_build_errors.log")
 
     OUT_DIR.mkdir(exist_ok=True)
 
-    points = hex_grid(spacing_km=150.0)
+    points = hex_grid(spacing_km=args.spacing)
     if args.limit is not None:
         points = points[:args.limit]
     total = len(points)
@@ -58,12 +68,13 @@ def main():
             writer.writeheader()
 
         for i, (lat, lon) in enumerate(points, start=1):
-            if scc_path(lat, lon).exists():
+            if scc_path(lat, lon, OUT_DIR).exists():
                 n_skipped += 1
             else:
                 try:
-                    _density, status, final_radius, final_count = crater_loop(lat, lon, radius_km=100)
-                    craters = craters_within(lat, lon, final_radius)
+                    _density, status, final_radius, final_count = crater_loop(
+                        lat, lon, radius_km=args.r_start, max_radius_km=args.r_max, min_craters=args.min_craters)
+                    craters = craters_within(lat, lon, final_radius, buffered=args.buffered)
                     _fname, area = write_circle_scc(lat, lon, final_radius, craters,
                                                     out_dir=OUT_DIR, n_vertices=N_VERTICES)
                     writer.writerow({

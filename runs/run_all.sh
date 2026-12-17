@@ -1,0 +1,38 @@
+#!/bin/bash
+# Build circles, fit with craterstats, aggregate and map for each run configuration.
+#   usage: runs/run_all.sh [large|resurf_dense|smooth ...]   (default: all three)
+# Needs craterstats on PATH (e.g. the project .venv) and JOBS (default 28) for parallelism.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export JOBS="${JOBS:-28}"
+
+P_ALL="-p type=poisson,range=[1,362],buffered=1"      # buffered Poisson, all diameters (362 km = PF limit)
+P_LARGE="-p type=poisson,range=[10,362],buffered=1"   # buffered Poisson, large craters only
+C_RESURF="-p type=c-fit,range=[1,10],resurf=1"        # original resurfacing fit
+
+run() {  # name  build-args  fit-args  formats
+  local name="$1" build="$2" fits="$3" formats="$4"
+  local tiles="tiles_${name}" out="runs/${name}"
+  echo "=== ${name}: build ${build}"
+  python build_adaptive_tiles.py ${build} --out-dir "${tiles}" | tail -1
+  echo "=== ${name}: craterstats (${fits})"
+  INPUT_DIR="${tiles}" OUTPUT_DIR="${out}/fits" FIT_ARGS="${fits}" FORMATS="${formats}" \
+    ./run_adaptive.sh > "${out}.log" 2>&1
+  echo "    failed: $(wc -l < "${out}/fits/failed_tiles.log")"
+  python aggregate_adaptive.py "${out}/fits" "${out}/agg.csv" | tail -1
+}
+
+for name in "${@:-large resurf_dense smooth}"; do
+  for n in $name; do
+    case "$n" in
+      # 1) original grid (150 km, r 100->250 km), rim-overlap crater lists, buffered Poisson fits
+      large)        run large "--buffered" "${P_ALL} ${P_LARGE}" "png csv" ;;
+      # 2) dense resurfacing run: 50 km spacing, r 50->125 km, 1-10 km cumulative fit
+      resurf_dense) run resurf_dense "--spacing 50 --r-start 50 --r-max 125" "${C_RESURF}" "csv" ;;
+      # 3) smooth run: 200 km spacing, r 200->500 km grown to >=200 craters, all three fits
+      smooth)       run smooth "--buffered --spacing 200 --r-start 200 --r-max 500 --min-craters 200" \
+                        "${P_ALL} ${P_LARGE} ${C_RESURF}" "csv" ;;
+      *) echo "unknown run: $n"; exit 1 ;;
+    esac
+  done
+done
