@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Mars crater density mapping"
+authors:
+  - alias: myldncnsn-boop
+  - alias: jessicayeh35
+  - alias: dayolian
+repository-code: "https://github.com/dayolian/Crater_density_mapping"
+license: BSD-3-Clause

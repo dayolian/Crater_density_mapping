@@ -1,3 +1,9 @@
+# Credits
+
+The original pipeline in this repository (crater catalog querying, adaptive circle tiling, craterstats batch runs, aggregation and mapping) was developed by **[myldncnsn-boop](https://github.com/myldncnsn-boop)** and **[jessicayeh35](https://github.com/jessicayeh35)**. Their full commit history is preserved here; the original repository is [myldncnsn-boop/mars-crater-density](https://github.com/myldncnsn-boop/mars-crater-density).
+
+Later changes are maintained by [dayolian](https://github.com/dayolian).
+
 # Overview  
 
 Estimates Mars surface ages from crater densities over the whole planet and maps them. Craters from the Mars crater catalog in this repo (1 km and larger) are grouped into spatial regions, each region is run through Craterstats to fit a model age, and the ages are aggregated and plotted.
