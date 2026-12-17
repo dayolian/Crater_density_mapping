@@ -33,3 +33,4 @@ run_adaptive.log
 tiles_*/
 runs/*/
 runs/*.log
+*_build_errors.log
