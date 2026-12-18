@@ -33,6 +33,8 @@ for name in "${@:-large resurf_dense smooth}"; do
       resurf_dense) run resurf_dense "--spacing 50 --r-start 50 --r-max 125" "${C_RESURF}" "csv" ;;
       # 4) dense grid (as resurf_dense) with rim-overlap crater lists, buffered Poisson fit over all sizes
       large_dense)  run large_dense "--buffered --spacing 50 --r-start 50 --r-max 125" "${P_ALL}" "csv" ;;
+      # 6) whole-planet fine run: 30 km spacing, r 25->125 km, >=25 craters, buffered Poisson all sizes
+      fine_n25)     run fine_n25 "--buffered --spacing 30 --r-start 25 --r-max 125 --min-craters 25" "${P_ALL}" "csv" ;;
       # 5) regional resolution tests: 30 km spacing, r 25->125 km, buffered Poisson, crater threshold 25 / 15
       hellas_n25)   run hellas_n25  "--buffered --bbox -60 -20 45 95 --spacing 30 --r-start 25 --r-max 125 --min-craters 25" "${P_ALL}" "csv" ;;
       hellas_n15)   run hellas_n15  "--buffered --bbox -60 -20 45 95 --spacing 30 --r-start 25 --r-max 125 --min-craters 15" "${P_ALL}" "csv" ;;

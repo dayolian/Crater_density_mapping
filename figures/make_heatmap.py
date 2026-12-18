@@ -162,23 +162,28 @@ def main():
     ap.add_argument("--basemap", action="store_true", help="MOLA hillshade underneath the ages")
     ap.add_argument("--contacts", action="store_true", help="overlay geologic contacts (Tanaka et al. 2014)")
     ap.add_argument("--alpha", type=float, default=1.0, help="opacity of the age layer (use <1 with --basemap)")
+    ap.add_argument("--value", default="age", choices=["age", "unc"], help="map the age or its uncertainty")
     ap.add_argument("--label", default="Neukum-Ivanov (2001) chronology, cumulative fit 1–10 km, resurfacing correction")
     ap.add_argument("--out", default="figures/mars_age_heatmap.png")
     a = ap.parse_args()
 
-    age, n = grid_ages(a.agg, a.summary, a.dmin, a.method, a.min_n, a.res)
+    field = AgeField(a.agg, a.summary, a.dmin, a.method)
+    lon_g, lat_g = lonlat_grid(a.res)
+    age, n = field.at(lat_g, lon_g, a.min_n, a.value), len(field)
+    cmap, vmax, cblabel = ("magma", 4, "Model age (Ga)") if a.value == "age" else ("viridis", 0.6, "Age uncertainty, ± Ga")
     fig, ax = plt.subplots(figsize=(14, 7.5), dpi=150)
     if a.basemap:
         ax.imshow(load_basemap(), extent=EXTENT, cmap="gray", vmin=0, vmax=1, interpolation="bilinear", zorder=0)
-    im = ax.imshow(age, extent=EXTENT, cmap="magma", vmin=0, vmax=4, interpolation="nearest",
+    im = ax.imshow(age, extent=EXTENT, cmap=cmap, vmin=0, vmax=vmax, interpolation="nearest",
                    alpha=a.alpha, zorder=1)
     style_map(ax)
     if a.contacts:
         add_contacts(ax, load_contacts())
     ax.set_xlim(-180, 180); ax.set_ylim(-90, 90)
-    cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.01); cb.set_label("Model age (Ga)"); cb.solids.set_alpha(1)
+    cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.01); cb.set_label(cblabel); cb.solids.set_alpha(1)
     extras = " · MOLA hillshade" * a.basemap + " · contacts: Tanaka et al. (2014)" * a.contacts
-    ax.set_title(f"Mars surface model ages from crater density — {n:,} circles\n"
+    what = "model ages" if a.value == "age" else "model-age uncertainty"
+    ax.set_title(f"Mars surface {what} from crater density — {n:,} circles\n"
                  f"{a.label} · no fill = fit N < {a.min_n} or no data{extras}", fontsize=11)
     fig.tight_layout()
     fig.savefig(a.out, bbox_inches="tight")
