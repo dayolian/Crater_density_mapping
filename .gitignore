@@ -34,3 +34,4 @@ tiles_*/
 runs/*/
 runs/*.log
 *_build_errors.log
+!figures/*.png
