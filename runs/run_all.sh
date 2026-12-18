@@ -33,6 +33,11 @@ for name in "${@:-large resurf_dense smooth}"; do
       resurf_dense) run resurf_dense "--spacing 50 --r-start 50 --r-max 125" "${C_RESURF}" "csv" ;;
       # 4) dense grid (as resurf_dense) with rim-overlap crater lists, buffered Poisson fit over all sizes
       large_dense)  run large_dense "--buffered --spacing 50 --r-start 50 --r-max 125" "${P_ALL}" "csv" ;;
+      # 5) regional resolution tests: 30 km spacing, r 25->125 km, buffered Poisson, crater threshold 25 / 15
+      hellas_n25)   run hellas_n25  "--buffered --bbox -60 -20 45 95 --spacing 30 --r-start 25 --r-max 125 --min-craters 25" "${P_ALL}" "csv" ;;
+      hellas_n15)   run hellas_n15  "--buffered --bbox -60 -20 45 95 --spacing 30 --r-start 25 --r-max 125 --min-craters 15" "${P_ALL}" "csv" ;;
+      tharsis_n25)  run tharsis_n25 "--buffered --bbox -10 40 -175 -100 --spacing 30 --r-start 25 --r-max 125 --min-craters 25" "${P_ALL}" "csv" ;;
+      tharsis_n15)  run tharsis_n15 "--buffered --bbox -10 40 -175 -100 --spacing 30 --r-start 25 --r-max 125 --min-craters 15" "${P_ALL}" "csv" ;;
       # 3) smooth run: 200 km spacing, r 200->500 km grown to >=200 craters, all three fits
       smooth)       run smooth "--buffered --spacing 200 --r-start 200 --r-max 500 --min-craters 200" \
                         "${P_ALL} ${P_LARGE} ${C_RESURF}" "csv" ;;

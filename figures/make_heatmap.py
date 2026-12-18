@@ -53,12 +53,20 @@ class AgeField:
     def __len__(self):
         return len(self.df)
 
-    def at(self, lat, lon, min_n=10):
-        """Age of the nearest circle centre; NaN outside every circle or if fit N < min_n."""
+    def at(self, lat, lon, min_n=10, value="age"):
+        """Value of the nearest circle centre; NaN outside every circle or if fit N < min_n.
+
+        value: "age" (Ga), "unc" (half-width of the age range, (Age+ - Age-)/2, Ga),
+               "radius" (circle radius, km) or "n" (craters in the fit).
+        """
         lat, lon = np.asarray(lat, float), np.asarray(lon, float)
         d, idx = self.tree.query(xyz(lat.ravel(), lon.ravel()))
         dist_km = 2 * np.arcsin(np.minimum(d / 2, 1)) * R
-        age = self.df.Age.values[idx].astype(float)
+        col = {"age": self.df.Age.values,
+               "unc": (self.df["Age+"].values - self.df["Age-"].values) / 2,
+               "radius": self.df.final_radius.values,
+               "n": self.df.N.values}[value]
+        age = col[idx].astype(float)
         age[dist_km > self.df.final_radius.fillna(100).values[idx]] = np.nan
         age[self.df.N.values[idx] < min_n] = np.nan
         return age.reshape(lat.shape)

@@ -10,6 +10,7 @@ Usage:
     python build_adaptive_tiles.py --limit 20 # first 20 points only
     python build_adaptive_tiles.py --spacing 50 --r-start 50 --r-max 125 --out-dir tiles_dense
     python build_adaptive_tiles.py --buffered --out-dir tiles_buffered   # rim-overlap crater lists (BCC)
+    python build_adaptive_tiles.py --bbox -60 -20 45 95 --spacing 30 --out-dir tiles_hellas   # region only
 """
 import argparse
 import csv
@@ -44,6 +45,8 @@ def main():
     parser.add_argument("--buffered", action="store_true",
                         help="write every crater whose rim overlaps the circle (for buffered crater counting)")
     parser.add_argument("--out-dir", default="tiles_adaptive", help="directory for .scc files")
+    parser.add_argument("--bbox", type=float, nargs=4, metavar=("LAT_MIN", "LAT_MAX", "LON_MIN", "LON_MAX"),
+                        help="only centres inside this box (lon in -180..180)")
     args = parser.parse_args()
 
     OUT_DIR = Path(args.out_dir)
@@ -53,6 +56,9 @@ def main():
     OUT_DIR.mkdir(exist_ok=True)
 
     points = hex_grid(spacing_km=args.spacing)
+    if args.bbox is not None:
+        la0, la1, lo0, lo1 = args.bbox
+        points = [(la, lo) for la, lo in points if la0 <= la <= la1 and lo0 <= lo <= lo1]
     if args.limit is not None:
         points = points[:args.limit]
     total = len(points)
