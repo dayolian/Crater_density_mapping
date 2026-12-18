@@ -36,6 +36,18 @@ csv_to_gpkg_adaptive.ipynb
 - reads the table, flags circles w/ fewer than 10 craters, reprojects to equal earth, plots the heatmap
 - saves mars_age_circles_points.gpkg
 
+# Setup
+
+    python -m venv --system-site-packages .venv
+    .venv/bin/pip install craterstats            # tested with 3.7.1
+    .venv/bin/python tools/patch_craterstats.py  # local fixes: SciPy>=1.14 simpson call; circles containing a pole
+    export PATH=$PWD/.venv/bin:$PATH
+
+Run configurations (build circles -> craterstats -> aggregate -> sample plots) are in `runs/run_all.sh`;
+maps in `figures/` (`make_heatmap.py`, `polar_maps.py`, `compare_maps.py`; `--basemap --contacts` need the
+MOLA hillshade and Tanaka et al. 2014 GIS data under `data/`, see `figures/make_heatmap.py`).
+Chronology-system comparison: `experiments/compare_chronologies.py`.
+
 # How To Run
 
 Run these in order:

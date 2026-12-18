@@ -35,3 +35,10 @@ runs/*/
 runs/*.log
 *_build_errors.log
 !figures/*.png
+data/
+!experiments/chronology_compare/*.csv
+figures/fit_samples/**/*.cs
+experiments/chronology_compare/**/*.cs
+!figures/fit_samples/**/*.png
+!experiments/chronology_compare/*.png
+!experiments/chronology_compare/**/*.png

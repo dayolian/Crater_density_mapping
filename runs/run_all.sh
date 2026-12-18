@@ -20,13 +20,15 @@ run() {  # name  build-args  fit-args  formats
     ./run_adaptive.sh > "${out}.log" 2>&1
   echo "    failed: $(wc -l < "${out}/fits/failed_tiles.log")"
   python aggregate_adaptive.py "${out}/fits" "${out}/agg.csv" | tail -1
+  echo "=== ${name}: sample craterstats plots -> figures/fit_samples/${name}/"
+  python runs/sample_plots.py "${name}" --fit-args "${fits}" --n "${N_SAMPLE_PLOTS:-10}" | grep -c "^ok" | sed 's/$/ plots written/'
 }
 
 for name in "${@:-large resurf_dense smooth}"; do
   for n in $name; do
     case "$n" in
       # 1) original grid (150 km, r 100->250 km), rim-overlap crater lists, buffered Poisson fits
-      large)        run large "--buffered" "${P_ALL} ${P_LARGE}" "png csv" ;;
+      large)        run large "--buffered" "${P_ALL} ${P_LARGE}" "csv" ;;
       # 2) dense resurfacing run: 50 km spacing, r 50->125 km, 1-10 km cumulative fit
       resurf_dense) run resurf_dense "--spacing 50 --r-start 50 --r-max 125" "${C_RESURF}" "csv" ;;
       # 4) dense grid (as resurf_dense) with rim-overlap crater lists, buffered Poisson fit over all sizes
