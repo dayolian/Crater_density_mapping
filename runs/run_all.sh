@@ -29,8 +29,8 @@ for name in "${@:-large resurf_dense smooth}"; do
       large)        run large "--buffered" "${P_ALL} ${P_LARGE}" "png csv" ;;
       # 2) dense resurfacing run: 50 km spacing, r 50->125 km, 1-10 km cumulative fit
       resurf_dense) run resurf_dense "--spacing 50 --r-start 50 --r-max 125" "${C_RESURF}" "csv" ;;
-      # 4) dense grid (as resurf_dense) with rim-overlap crater lists and buffered Poisson fits
-      large_dense)  run large_dense "--buffered --spacing 50 --r-start 50 --r-max 125" "${P_ALL} ${P_LARGE}" "csv" ;;
+      # 4) dense grid (as resurf_dense) with rim-overlap crater lists, buffered Poisson fit over all sizes
+      large_dense)  run large_dense "--buffered --spacing 50 --r-start 50 --r-max 125" "${P_ALL}" "csv" ;;
       # 3) smooth run: 200 km spacing, r 200->500 km grown to >=200 craters, all three fits
       smooth)       run smooth "--buffered --spacing 200 --r-start 200 --r-max 500 --min-craters 200" \
                         "${P_ALL} ${P_LARGE} ${C_RESURF}" "csv" ;;
