@@ -42,3 +42,7 @@ experiments/chronology_compare/**/*.cs
 !figures/fit_samples/**/*.png
 !experiments/chronology_compare/*.png
 !experiments/chronology_compare/**/*.png
+experiments/unit_ages/unit/
+experiments/unit_ages/polygon/
+!experiments/unit_ages/*.csv
+!experiments/unit_ages/*.png
