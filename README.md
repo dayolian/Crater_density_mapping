@@ -59,6 +59,9 @@ Chronology-system comparison: `experiments/compare_chronologies.py`.
 | `large_dense` | 50 km spacing, r 50–125 km, buffered | Poisson 1–362 km | 66,836 | 3.38 Ga | `large_dense*.png`, `polar_large_dense*.png` |
 | `hellas_n25/n15`, `tharsis_n25/n15` | regional, 30 km spacing, r 25–125 km, ≥25 / ≥15 | Poisson 1–362 km | | | `regional_*.png`; ≥15 adds mostly noise |
 | `fine_n25` | **global**, 30 km spacing, r 25–125 km, ≥25 craters, buffered | Poisson 1–362 km | 185,492 | 3.39 Ga | `fine_n25*.png`, `polar_fine_n25_geology.png`; median r 64 km, median N 30, median ±0.09 Ga, 9.4% at r cap, 0 failed fits (~2 h 50 min on this machine) |
+| `split` | global, 100 km spacing, r 100–300 km, ≥150 craters, buffered | Poisson 1–3 km and 5–362 km | 16,738 | 3.22 / 3.76 Ga | `split_small_vs_large.png` (`figures/split_maps.py`): age gap > 0.5 Ga on 43% of mapped area |
+
+Per-unit ages (Tanaka et al. 2014 map units and polygons; all / 1–3 km / ≥5 km vs mapped epoch): `experiments/unit_ages.py` → `experiments/unit_ages/`.
 
 Per-circle results (`runs/<name>/agg.csv` + `tiles_<name>_summary.csv`) are local only (gitignored).
 
