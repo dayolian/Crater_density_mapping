@@ -48,6 +48,20 @@ maps in `figures/` (`make_heatmap.py`, `polar_maps.py`, `compare_maps.py`; `--ba
 MOLA hillshade and Tanaka et al. 2014 GIS data under `data/`, see `figures/make_heatmap.py`).
 Chronology-system comparison: `experiments/compare_chronologies.py`.
 
+## Runs (`runs/run_all.sh <name>`; Neukum-Ivanov chronology, cumulative)
+
+| Run | Grid | Fit | Circles | Median age | Notes / figures |
+|---|---|---|---|---|---|
+| (original) | students' default grid, r 100–250 km, ≥50 craters | c-fit 1–10 km, resurf | 7,454 | 3.56 Ga | `mars_age_heatmap.png` |
+| `large` | same grid, buffered | Poisson 1–362 km and 10–362 km | 7,454 | 3.38 Ga | `large_*.png`, `polar_large*.png`; 10 km+ mostly N<10 |
+| `resurf_dense` | 50 km spacing, r 50–125 km | c-fit 1–10 km, resurf | 66,535 | 3.56 Ga | `resurf_dense*.png`; 298 polar/young circles have no 1–10 km craters |
+| `smooth` | 200 km spacing, r 200–500 km, ≥200 craters, buffered | all three fits | | | `smooth_*.png`, `compare_base_minus_resurf.png` |
+| `large_dense` | 50 km spacing, r 50–125 km, buffered | Poisson 1–362 km | 66,836 | 3.38 Ga | `large_dense*.png`, `polar_large_dense*.png` |
+| `hellas_n25/n15`, `tharsis_n25/n15` | regional, 30 km spacing, r 25–125 km, ≥25 / ≥15 | Poisson 1–362 km | | | `regional_*.png`; ≥15 adds mostly noise |
+| `fine_n25` | **global**, 30 km spacing, r 25–125 km, ≥25 craters, buffered | Poisson 1–362 km | 185,492 | 3.39 Ga | `fine_n25*.png`, `polar_fine_n25_geology.png`; median r 64 km, median N 30, median ±0.09 Ga, 9.4% at r cap, 0 failed fits (~2 h 50 min on this machine) |
+
+Per-circle results (`runs/<name>/agg.csv` + `tiles_<name>_summary.csv`) are local only (gitignored).
+
 # How To Run
 
 Run these in order:
